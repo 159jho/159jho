@@ -1,0 +1,16 @@
+[general]
+name=GeoSampleLab
+description=Estratificación de ortomosaicos y muestreo espacial con informes científicos por módulo.
+about=Calcula grupos espectrales y diseña muestreos en QGIS. Genera mapas, estadísticas y una interpretación en PDF con encabezado personalizado. Exporta puntos en GeoPackage, SHP, CSV, GeoJSON, KMZ y GPX. El análisis edáfico requiere observaciones georreferenciadas. La exportación selectiva conserva los productos elegidos y descarta únicamente temporales de esta sesión. Admite AOI, exclusiones, DEM, etiquetas persistentes, trazabilidad y kriging condicionado. Qt 6 en evaluación. Prototipo experimental local con licencia GPL-3.0-or-later.
+version=0.3.0
+changelog=2026-12-23. Edición pública sin archivos de demostración. Se actualizaron los controles del panel, la documentación y los metadatos.
+qgisMinimumVersion=3.40
+qgisMaximumVersion=4.99
+author=Jhonsy O. Silva-López
+email=
+experimental=True
+category=Raster
+icon=icon.png
+tags=muestreo,teledetección,suelos,informes,semivariograma,ortomosaicos
+hasProcessingProvider=True
+supportsQt6=True

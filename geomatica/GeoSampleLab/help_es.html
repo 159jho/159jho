@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GeoSampleLab · Ayuda y metodología</title>
+<style type="text/css">
+body { margin: 10px; }
+h1 { font-size: 17pt; font-weight: bold; margin-top: 6px; margin-bottom: 8px; }
+h2 { font-size: 13pt; font-weight: bold; margin-top: 20px; margin-bottom: 4px; }
+h3 { font-size: 11pt; font-weight: bold; margin-top: 13px; margin-bottom: 4px; }
+p { margin-top: 6px; margin-bottom: 8px; }
+li { margin-bottom: 5px; }
+strong { font-weight: bold; }
+pre { font-family: monospace; margin-top: 4px; }
+a { color: #168786; }
+</style>
+</head>
+<body>
+<table width="100%" cellspacing="0" cellpadding="10"><tr><td bgcolor="#153F52">
+<span style="color:#B3ECD9; font-size:9pt; font-weight:bold;">GEOSAMPLELAB &nbsp; / &nbsp; {{VERSION}}</span>
+<h1 style="color:#FFFFFF;">Ayuda y metodología</h1>
+<span style="color:#E5F3F7;">Del ortomosaico al plan de campo</span>
+</td></tr></table>
+
+<p><b>¿Qué desea obtener?</b> Para identificar estratos y etiquetar puntos de entrenamiento, empiece en M1. Para ubicar muestras de suelo o de monitoreo ambiental, vaya a M2. Los diseños sin estratos se pueden ejecutar directamente con el ortomosaico.</p>
+
+<h2>Primeros pasos</h2>
+<ol>
+<li>Pulse <b>Abrir ráster</b> para elegir un ortomosaico local o use <b>Capa activa</b>. Revise las bandas, el sistema de referencia y el área de trabajo.</li>
+<li>En <b>1 · Estratos</b>, pulse <b>Generar puntos e informe</b>. Revise los perfiles, el mapa y las cuotas en <b>Ver informe</b>. Puede añadir etiquetas antes de exportar.</li>
+<li>Pulse <b>Usar los estratos en el módulo 2</b>, elija el diseño y el número de sitios y tomas. Pulse <b>Generar plan e informe</b>.</li>
+<li>Si cuenta con mediciones de campo, abra <b>Tomas, profundidad y análisis del suelo</b> para elegir su tabla. La planificación de sitios no requiere mediciones previas.</li>
+</ol>
+<h2>Antes de empezar</h2>
+<p>La edición experimental se probó con QGIS 3.40.6 y Qt 5 en Linux mediante sesiones automatizadas. Quedan por comprobar Windows con QGIS 3.44.16 y QGIS 4 con Qt 6. Requiere NumPy, GDAL/OGR y Matplotlib en el Python de QGIS. El icono y el motor derivan del proyecto GeoSpectral.</p>
+<p>Use <b>Abrir ráster</b> o <b>Capa activa</b>. Se recomienda GeoTIFF. También puede abrir VRT, IMG, JP2, ENVI, BIL o ASCII Grid mediante los controladores GDAL disponibles. El panel admite de una a doce bandas activas más un DEM opcional. Abra únicamente archivos locales de confianza. Para revisar puntos en el lienzo, añada primero una capa de referencia.</p>
+<p>Use un ráster georreferenciado con el norte arriba, sin rotación y en un sistema de referencia de coordenadas (SRC) proyectado en metros. Compruebe la resolución, el orden de bandas y la máscara. Las celdas sin datos y las transparentes se excluyen del área válida.</p>
+<h3>Área de estudio, polígonos y fondo</h3>
+<p>Use <b>Área</b> para limitar ambos módulos a un polígono y retirar zonas inaccesibles. Puede elegir GPKG, SHP o GeoJSON. Los polígonos se transforman al SRC del ráster. La prueba usa el centro del píxel y respeta huecos. El archivo original se conserva. Al cambiar el área, regenere M1 antes de utilizar sus estratos.</p>
+<p><b>Fondo automático.</b> Con tres o más bandas activas sin máscara interna, alfa ni NoData, se excluyen las celdas con valor bruto cero en todas ellas. Un cero en un único canal permanece válido salvo que esté marcado como NoData. Desactive el filtro si el negro es una observación real. Para excluir otro valor, escriba un <b>NoData manual</b>. Este sustituye el filtro automático, exige coincidencia simultánea y conserva las exclusiones nativas. La regla de valor exacto puede dejar bordes con ruido o compresión. En ese caso utilice polígonos.</p>
+<p><b>Relieve y suavizado.</b> Seleccione un DEM continuo de una banda. Se reproyecta virtualmente y se alinea mediante interpolación bilineal. Solo entra al ajuste donde es válido. Remuestrear de 6,7 a 3,3 cm conserva la información de la medición original sin aumentar su detalle. El suavizado opcional usa una ventana de 3 × 3 sobre las bandas activas y la elevación antes de los índices. Preserva los centros excluidos y puede difuminar parches estrechos.</p>
+
+<h2>M1 &nbsp; Estratificación espectral</h2>
+<ol>
+<li><b>Identifique las bandas.</b> Excluya la banda alfa. Declare reflectancia solo si ha comprobado la calibración y la escala. El motor aplica la escala y el desplazamiento registrados en el archivo.</li>
+<li><b>Elija las variables.</b> Los índices se añaden a las bandas seleccionadas. Varios índices muy correlacionados pueden dar más peso al mismo contraste. Una división indefinida excluye ese píxel del análisis.</li>
+<li><b>Defina K.</b> El valor inicial de cuatro grupos es una hipótesis editable de 2 a 64. El motor aplica MiniBatch K-means con inicialización K-means++ después de estandarizar las variables. <b>Explorar · silueta</b> realiza dos ajustes por K con una muestra de evaluación común. Se elige la mayor silueta media evaluable (Rousseeuw, 1987). Puede resultar K = 2. Contraste la separación con las coberturas observadas, la escala y las clases minoritarias. Se avisa cuando un grupo ocupa menos del 1 % de la superficie válida.</li>
+<li><b>Revise el mapa y los perfiles.</b> Un modelo global clasifica todos los bloques. Los grupos describen diferencias espectrales. Para identificar coberturas hay que contrastarlas con referencias.</li>
+</ol>
+<p><b>Rendimiento.</b> Seleccione 128, 256, 512, 1 024 o 2 048 px. Empiece en 512 y reduzca el bloque si falta memoria. La selección M1 se basa en la celda y en la semilla. El tamaño del bloque controla la lectura y se comprueban también las celdas vecinas en los bordes si activa el suavizado. El cambio de algoritmo respecto de la versión anterior puede cambiar los puntos aun con la misma semilla.</p>
+<p><b>Representatividad.</b> La superficie representada suma las áreas de los estratos que tienen al menos un punto. Puede llegar al 100 % aunque queden sectores sin visitas. La distancia espectral mide semejanza en variables estandarizadas, no distancia en metros ni exactitud temática.</p>
+
+<h3>Cómo etiquetar las muestras</h3>
+<p>Localice cada punto con una referencia independiente. Registre código, clase, fuente, confianza y destino. Al pulsar <b>Guardar</b> o <b>Guardar y avanzar</b>, la sesión se copia en <b>GeoSampleLab/etiquetas</b> del perfil de QGIS. Para trasladarla, pulse <b>Guardar copia</b> y elija un nombre nuevo. La sesión .gsl.json contiene ubicaciones y notas. Protéjala como un dato de campo.</p>
+<p>Use <b>Reabrir etiquetas</b> para continuar con una sesión, un GeoPackage o un Shapefile de puntos M1 en el SRC de origen. También puede editar una copia en la tabla de atributos de QGIS. Se verifican códigos, coordenadas y clases. Las ediciones reabiertas son independientes del cálculo del panel. Pulse <b>Exportar puntos</b> para generar un nuevo GeoPackage. Para actualizar el recuento de verificados en el PDF de una ejecución, etiquete antes de exportar M1.</p>
+<p>Reserve la evaluación desde el inicio. Evite compartir parcelas o píxeles vecinos entre conjuntos cuando el objetivo sea predecir en lugares nuevos. Asignar una etiqueta de evaluación no acredita independencia.</p>
+
+<h2>M2 &nbsp; Muestreo de suelos y ambiental</h2>
+<p>Elija el diseño según su objetivo (Brus, 2019). La población se compone de centros de píxeles elegibles. El mapa de estratos debe ser categórico de una banda con la misma cuadrícula y SRC, hasta 1 024 códigos enteros positivos de 32 bits. Se excluye el cero. Al comparar con este mapa, los cuatro diseños usan la misma superficie elegible.</p>
+<h3>Tamaño para una proporción</h3>
+<p>La calculadora usa una aproximación normal bilateral para muestreo aleatorio simple sin reemplazo. Calcula n₀ = z² p (1 − p) / e². Con una población finita de N unidades aplica n = n₀ / [1 + (n₀ − 1)/N] y redondea hacia arriba. Para 95 % de confianza, una proporción esperada del 50 % y un margen de 5 puntos porcentuales, resulta n = 385 si la población es grande. La población debe corresponder a las unidades del estudio. No cuente submuestras de un mismo compuesto como sitios independientes. El resultado no garantiza precisión por estrato, para una malla, para una media continua ni para kriging.</p>
+<p><b>Aleatorio simple.</b> Sortea sitios sin reemplazo en toda el área válida. Es útil para estimar una media cuando se conserva la selección aleatoria original.</p>
+<p><b>Aleatorio estratificado.</b> Sortea sitios dentro de cada grupo. Permite comparar unidades. Para una media global ponderada por superficie se necesita información de todos los estratos.</p>
+<p><b>Sistemático.</b> Coloca una malla con origen aleatorio. Facilita una cobertura regular. Compruebe si su paso coincide con surcos u otros patrones periódicos del terreno.</p>
+<p><b>Sistemático por estrato.</b> Cada estrato recibe una malla con origen aleatorio propio. El recorte en bordes y huecos puede dejar sin puntos a parches pequeños.</p>
+<h3>Cuotas, distancias y compuestas</h3>
+<p>La asignación <b>equitativa</b> reparte cantidades similares. La <b>proporcional</b> utiliza la superficie y puede omitir estratos pequeños. La <b>híbrida</b> reserva un sitio por estrato y reparte el resto proporcionalmente. Revise siempre la cantidad lograda frente al objetivo. En mallas, la cuota es orientativa.</p>
+<p>La separación mínima en diseños aleatorios restringe los candidatos y altera sus probabilidades de inclusión. Si la reserva se agota, puede haber menos sitios de los previstos. En diseños sistemáticos, la propia malla determina la separación.</p>
+<p>En una <b>muestra compuesta</b> el centro cuenta como primera submuestra. Las restantes se sortean dentro del radio y, si corresponde, del mismo estrato. Revise las cuotas incompletas. Si mezcla cinco submuestras de cada uno de 12 sitios, obtiene 12 resultados analíticos para un mismo ensayo y profundidad. Conserve el identificador del sitio.</p>
+
+<h2>Mediciones de suelo, semivariograma y kriging</h2>
+<p>Elija una columna numérica por análisis, por ejemplo <b>ph</b>, <b>carbono</b> o <b>humedad</b>, y su unidad. La columna ph se verifica entre 0 y 14. Para otras variables revise el rango, la unidad, la profundidad, la fecha y el método de laboratorio. El CSV admite UTF-8 con separador de coma o punto y coma. Una fila inválida omite el anexo con un aviso y conserva el plan.</p>
+<p>El ortomosaico sirve para planificar la campaña. Para analizar el pH se requieren mediciones georreferenciadas. Prepare un CSV con una fila por ubicación distinta, en el mismo SRC métrico del ráster. Para el pH, la primera fila del archivo debe identificar las columnas.</p>
+<pre>id,x,y,ph</pre>
+<p>Use coordenadas reales de recolección, valores finitos y muestras comparables en profundidad, campaña, método analítico y superficie representada. Separe las campañas y revise las réplicas. Evite repetir un único resultado compuesto en todas sus submuestras.</p>
+<p><b>Lectura del gráfico.</b> Para cada intervalo de distancia, la semivarianza equivale a la mitad del promedio de las diferencias de pH al cuadrado entre pares de sitios. Revise cuántos pares sustentan cada punto de la curva.</p>
+<ul>
+<li><b>Pepita (C₀).</b> Salto al aproximarse a distancia cero desde la derecha. Puede reflejar variación a escalas menores que el muestreo y error de medición.</li>
+<li><b>Meseta total (C₀ + C).</b> Nivel al que llega o se aproxima la curva. C es la contribución estructural o meseta parcial.</li>
+<li><b>Alcance.</b> Distancia a la meseta en el modelo esférico. Para el exponencial y el gaussiano se informa la distancia al 95 % de la contribución estructural, es decir, C₀ + 0,95 C.</li>
+</ul>
+<p><b>Ejemplo de campo.</b> Doce sitios generan hasta 66 pares, muchos de los cuales comparten observaciones. El recorte por distancia reduce esa cantidad. Para mejorar la estimación a corta distancia, considere añadir pares cercanos al diseño distribuido (Webster y Oliver, 1992, y Lark y Marchant, 2018).</p>
+<h3>Controles del prototipo</h3>
+<p>El motor admite hasta 1 000 ubicaciones. Calcula 12 intervalos hasta la mitad de la distancia máxima. Con menos de dos sitios no hay pares. Sin variación de los datos no se identifica un alcance. Con menos de 50 sitios o de seis intervalos ocupados, el análisis queda en la fase exploratoria. Son cautelas operativas de esta versión.</p>
+<p>El ajuste pondera los intervalos por número de pares. Exige al menos seis intervalos con diez pares o más, dos intervalos antes del alcance y dos a partir de él, señal espacial apreciable y estabilidad numérica. Supone media constante e isotropía. Revise tendencias y diferencias de dirección por separado.</p>
+<p>La comparación interna retira sucesivamente cuatro cuadrantes definidos por las medianas de X e Y y reajusta cada modelo. Se requieren al menos tres sitios por cuadrante. Solo se selecciona un ajuste admisible si su raíz del error cuadrático medio (RMSE) mejora la de predecir con la media del entrenamiento. La comparación no constituye validación externa. El error estándar del kriging depende del modelo elegido y omite la incertidumbre de sus parámetros.</p>
+
+<p><b>Mapa opcional.</b> Active el cálculo de kriging antes de generar M2. Solo se habilita la exportación cuando el modelo mejora el RMSE de la media en la validación interna y supera los controles de estabilidad. Se restringen las predicciones a centros elegibles dentro de la envolvente convexa y a una distancia de algún sitio menor o igual al alcance. El GeoTIFF contiene la predicción y su error estándar condicional, en ese orden. Es una malla de visualización de hasta 180 × 180 celdas. No implica detalle al tamaño del píxel de dron. Los polígonos excluidos no actúan como barreras en el modelo.</p>
+<h2>Encabezado del informe</h2>
+<p>Pulse <b>Encabezado del informe</b> antes de calcular o <b>Editar encabezado</b> en la sección <b>Producto final</b>. Escriba el título, una descripción breve y la autoría del informe. Se admiten hasta 150, 300 y 120 caracteres respectivamente, dentro del ancho disponible. Si se supera el espacio tipográfico, la ventana indicará qué campo debe acortarse. Los campos vacíos se omiten.</p>
+<p>El logo de GeoSampleLab ocupa el margen superior izquierdo. En <b>Logo institucional</b> elija una imagen PNG o JPEG para el margen superior derecho. Se conserva la proporción original. Utilice preferiblemente un PNG transparente y recortado al borde del símbolo. Se admiten imágenes de hasta 15 MB y 24 megapíxeles.</p>
+<p>Puede aplicar el encabezado a ambos informes. <b>Recordar texto y logo</b> conserva la cabecera en el perfil de QGIS. Desactive la casilla y pulse <b>Aplicar</b> para retirar la copia persistente. <b>Limpiar campos</b> y <b>Aplicar</b> restablecen la cabecera. Las ediciones se reflejan al abrir o exportar un nuevo informe.</p>
+<h2>Qué conserva cada exportación</h2>
+<p>Pulse <b>Exportar producto final</b> en el módulo correspondiente y elija la carpeta de destino. Cada entrega recibe una carpeta nueva. Los valores iniciales son un GeoPackage y el PDF. Puede seleccionar CSV, Shapefile, JSON, KMZ, GPX, JSON + KMZ o «Sin puntos». Desmarque el informe si solo necesita la capa. Para conservar las etiquetas elija un formato de puntos. Un Shapefile necesita sus archivos auxiliares .dbf, .shx, .prj y .cpg. Manténgalos juntos.</p>
+<h3>Puntos para SIG y Google Earth</h3>
+<p><b>JSON.</b> La extensión .json contiene una colección de entidades GeoJSON con geometrías de punto y los atributos del muestreo. La geometría se expresa en WGS 84, en orden longitud y latitud. Los campos <b>x_coord</b>, <b>y_coord</b> y <b>crs</b> documentan las coordenadas y el SRC originales.</p>
+<p><b>KMZ.</b> Para Google Earth se incluye un documento KML y símbolos locales. Pulse un punto para consultar su ficha. El color identifica el estrato y un símbolo menor con borde ocre identifica las submuestras adicionales. La numeración de las tomas empieza en el centro de cada sitio.</p>
+<p><b>JSON + KMZ.</b> Genera ambos archivos con los mismos puntos. El botón para añadir el producto al mapa carga el JSON una sola vez para evitar duplicados. Revise las notas y las ubicaciones antes de compartir cualquier archivo.</p>
+<p><b>M1.</b> El mapa de estratos quedará vinculado a M2 aunque exporte solo los puntos o el informe. El vínculo temporal se mantiene hasta cerrar el panel, cambiar de ráster o sustituir M1. Para utilizar el resultado otro día, exporte también el GeoTIFF y elija <b>Mapa externo</b> en M2.</p>
+<p><b>GPX.</b> Los puntos se escriben como waypoints WGS 84 con identificadores. Algunos receptores omiten los atributos extendidos. Conserve el GeoPackage para el registro completo.</p>
+<p><b>Trazabilidad.</b> Marque <b>Parámetros JSON y tabla de estratos CSV</b>. El JSON documenta configuración, semilla, bandas, máscaras, avisos y resultados. M1 incluye la correspondencia de f01 y siguientes con sus variables, centroides estandarizados, media, escala, perfiles, inercia y silueta. La tabla contiene superficie, fracción de área, meta y puntos ubicados. Esta fracción representa el peso de cada estrato por superficie. El archivo de parámetros es distinto del GeoJSON de puntos y de la sesión de etiquetas.</p>
+<p><b>M2.</b> La comparación se incluye en el mismo informe cuando se solicita. Solo se entregan los puntos del diseño seleccionado. Si se trabaja con compuestas, se genera una capa de tomas con <b>parent_id</b> como identificador del sitio y <b>sub_id = 1</b> para el centro. Use este filtro para ver únicamente los centros. Las observaciones de pH son independientes del plan de extracción.</p>
+<p><b>Campos.</b> Las coordenadas x_coord e y_coord corresponden al SRC del ráster. cluster_id indica el estrato y vale cero sin estratos. En M1, f01, f02 y los demás campos numéricos siguen el orden de bandas activas, el DEM opcional y el orden de los índices elegidos en el panel. dist_cent es la distancia espectral al centro del grupo. label_stat registra el estado de revisión y sample_set el uso previsto. Para el análisis supervisado seleccione las etiquetas verificadas y reserve aparte la evaluación.</p>
+<p><b>Al finalizar.</b> La aplicación verifica la copia y elimina sus temporales, con la excepción explícita del mapa enlazado hasta cerrar. El botón «Añadir producto al mapa» permite cargar las capas exportadas. Puede descartar una ejecución pendiente sin borrar el ortomosaico ni los productos anteriores. Un cierre forzado del sistema puede dejar temporales en el directorio del sistema operativo.</p>
+<h2>Caja de herramientas de Procesos</h2>
+<p>Busque <b>GeoSampleLab</b>. Los algoritmos <b>geosamplelab:estratos</b> y <b>geosamplelab:suelos</b> admiten lotes y el modelador. Conecte la salida STRATA de M1 a la entrada STRATA de M2. Use un destino permanente. Cada ejecución genera una subcarpeta con el GeoPackage, PDF, parámetros, tabla y los rásteres aplicables. Conserve sus originales y las capas auxiliares junto con la versión utilizada para reproducir el análisis.</p>
+<h2>Referencias</h2>
+<p>The Pennsylvania State University. (s. f.). <i>Confidence intervals and sample size</i>. STAT 506. <a href="https://online.stat.psu.edu/stat506/Lesson02">Sección 2.3, tamaño de muestra para una proporción</a>.</p>
+<p>Brus, D. J. (2019). Sampling for digital soil mapping: A tutorial supported by R scripts. <i>Geoderma, 338</i>, 464–480. <a href="https://doi.org/10.1016/j.geoderma.2018.07.036">10.1016/j.geoderma.2018.07.036</a></p>
+<p>Lark, R. M., &amp; Marchant, B. P. (2018). How should a spatial-coverage sample design for a geostatistical soil survey be supplemented to support estimation of spatial covariance parameters? <i>Geoderma, 319</i>, 89–99. <a href="https://doi.org/10.1016/j.geoderma.2017.12.022">10.1016/j.geoderma.2017.12.022</a></p>
+<p>Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. <i>Journal of Computational and Applied Mathematics, 20</i>, 53–65. <a href="https://doi.org/10.1016/0377-0427(87)90125-7">10.1016/0377-0427(87)90125-7</a></p>
+<p>Webster, R., &amp; Oliver, M. A. (1992). Sample adequately to estimate variograms of soil properties. <i>Journal of Soil Science, 43</i>(1), 177–192. <a href="https://doi.org/10.1111/j.1365-2389.1992.tb00128.x">10.1111/j.1365-2389.1992.tb00128.x</a></p>
+
+<h2>Autoría y licencia</h2>
+<p><b>Jhonsy O. Silva-López</b></p>
+<p>Ayuda adaptada el 23 de diciembre de 2026 para la distribución sin datos de demostración.</p>
+<p>Software experimental bajo licencia <b>GPL-3.0-or-later</b>. La GPL permite usar, estudiar, modificar y distribuir el programa bajo sus términos, sin garantía. Consulte el texto completo en LICENSE. La tipografía IBM Plex Sans se distribuye bajo SIL OFL 1.1, incluida en font/OFL.txt. El procesamiento se realiza localmente. Revise las coordenadas y las notas antes de compartir sus exportaciones. Los enlaces bibliográficos requieren conexión a Internet.</p>
+</body>
+</html>
