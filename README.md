@@ -1,6 +1,6 @@
 <h1><img src="https://raw.githubusercontent.com/159jho/159jho/main/relieve.svg" width="100%" alt="Jhonsy O. Silva-López · Geomática y teledetección ambiental"></h1>
 
-Soy ingeniero ambiental, docente e investigador de la **UNTRM** y doctorando en la **UNALM**, Perú. Combino imágenes de drones y satélites con mediciones de campo para estudiar los humedales y pastizales de los Andes y la Amazonía.
+Soy ingeniero ambiental, investigador de la **UNTRM** y doctorando en la **UNALM**, Perú. Combino imágenes de drones y satélites con mediciones de campo para estudiar los humedales y pastizales de los Andes y la Amazonía.
 
 [ORCID](https://orcid.org/0000-0002-2618-7526) · [Scopus](https://www.scopus.com/authid/detail.uri?authorId=57219024017) · [CTI Vitae](https://ctivitae.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=96087)
 
