@@ -1,33 +1,41 @@
-# Jhonsy O. Silva-López
+<h1><img src="https://raw.githubusercontent.com/159jho/159jho/main/relieve.svg" width="100%" alt="Jhonsy O. Silva-López · Geomática y teledetección ambiental"></h1>
 
-Desarrollo herramientas de geomática para conectar el análisis de imágenes con el trabajo de campo.
+Soy ingeniero ambiental, docente e investigador de la **UNTRM** y doctorando en la **UNALM**, Perú. Combino imágenes de drones y satélites con mediciones de campo para estudiar los humedales y pastizales de los Andes y la Amazonía.
+
+[ORCID](https://orcid.org/0000-0002-2618-7526) · [Scopus](https://www.scopus.com/authid/detail.uri?authorId=57219024017) · [CTI Vitae](https://ctivitae.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=96087)
 
 ## GeoSampleLab
 
-<img src="https://raw.githubusercontent.com/159jho/159jho/main/geomatica/GeoSampleLab/icon.png" alt="" width="90" align="right">
+<img src="https://raw.githubusercontent.com/159jho/159jho/main/geomatica/GeoSampleLab/icon.png" alt="" width="82" align="right">
 
-**Complemento experimental para QGIS · Versión 0.3.0**
+**¿Dónde tomar muestras de suelo?** Con GeoSampleLab puedes identificar zonas con características espectrales similares en un ortomosaico y comparar diseños de muestreo en QGIS antes de salir al campo.
 
-¿Dónde tomar muestras para representar la variación que se observa en un ortomosaico? Desarrollé GeoSampleLab para explorar esa pregunta antes de salir al campo. El complemento procesa las imágenes en el equipo del usuario.
+[**Descargar GeoSampleLab 0.3.0 (ZIP)**](https://github.com/159jho/159jho/raw/refs/heads/main/geomatica/instaladores/GeoSampleLab_0.3.0_QGIS.zip) · [Código y guía](https://github.com/159jho/159jho/tree/main/geomatica/GeoSampleLab)
 
-[Descargar el instalador ZIP](https://github.com/159jho/159jho/raw/refs/heads/main/geomatica/instaladores/GeoSampleLab_0.3.0_QGIS.zip) · [Código fuente y guía](https://github.com/159jho/159jho/tree/main/geomatica/GeoSampleLab)
+<details>
+<summary>Instalación y primeros pasos en QGIS</summary>
 
-### Del ortomosaico al muestreo
+Versión experimental para QGIS 3.40 o posterior con GDAL/OGR, NumPy y Matplotlib. La compatibilidad con QGIS 4 y Qt 6 sigue en evaluación.
 
-| Módulo | Qué permite hacer | Productos |
-| --- | --- | --- |
-| M1 · Estratificación espectral | Seleccionar bandas, delimitar el área de interés y agrupar píxeles con características espectrales similares. | Mapa de estratos, puntos candidatos e informe PDF. |
-| M2 · Muestreo de suelos | Comparar diseños aleatorios, sistemáticos y estratificados. Definir el número de sitios y las tomas por sitio. | Puntos de muestreo, tablas e informe PDF. |
+1. Conserva el ZIP comprimido. En QGIS, abre **Complementos → Administrar e instalar complementos → Instalar desde ZIP**. Selecciona el archivo y activa GeoSampleLab.
+2. Abre un ortomosaico con coordenadas proyectadas en metros. En **M1**, revisa las bandas, delimita el área de interés y genera los estratos espectrales.
+3. En **M2**, compara los diseños aleatorio, sistemático y estratificado. Exporta los puntos de muestreo, las tablas y el informe en PDF.
 
-Los estratos espectrales orientan la selección de sitios. Para analizar una propiedad del suelo se necesitan mediciones georreferenciadas.
+El procesamiento es local. Los estratos orientan la selección de sitios. Para caracterizar el suelo se necesitan mediciones georreferenciadas.
 
-### Instalación en QGIS
+[Licencia del complemento](https://github.com/159jho/159jho/blob/main/geomatica/GeoSampleLab/LICENSE) · [Licencia de IBM Plex Sans](https://github.com/159jho/159jho/blob/main/geomatica/GeoSampleLab/font/OFL.txt)
 
-1. Descarga el [ZIP de GeoSampleLab 0.3.0](https://github.com/159jho/159jho/raw/refs/heads/main/geomatica/instaladores/GeoSampleLab_0.3.0_QGIS.zip) y consérvalo comprimido.
-2. En QGIS, abre **Complementos → Administrar e instalar complementos → Instalar desde ZIP**.
-3. Selecciona el archivo, instala el complemento y actívalo. Abre un ortomosaico en un sistema de coordenadas proyectado en metros.
-4. En **M1**, revisa las bandas y genera los estratos. En **M2**, usa ese mapa para comparar diseños y preparar los puntos de campo.
+</details>
 
-**Requisitos.** QGIS 3.40 o posterior con GDAL/OGR, NumPy y Matplotlib. La compatibilidad con QGIS 4 y Qt 6 sigue en evaluación.
+## Proyectos de campo y teledetección
 
-**Licencias.** [GPL-3.0-or-later](https://github.com/159jho/159jho/blob/main/geomatica/GeoSampleLab/LICENSE) para el complemento y [SIL OFL 1.1](https://github.com/159jho/159jho/blob/main/geomatica/GeoSampleLab/font/OFL.txt) para IBM Plex Sans.
+| Proyecto | Aplicación |
+| :--- | :--- |
+| [**GEONUGKA · Aja**](https://github.com/159jho/geonugka) | Delimita potreros con el GPS del celular y estima la carga animal por hectárea útil. [Abrir la aplicación](https://159jho.github.io/geonugka/) |
+| [**Incendio de Capilla del Monte**](https://github.com/159jho/incendios-capilla-del-monte-gee) | Con un equipo de Argentina y Perú usamos imágenes Sentinel-2 para estimar la severidad del incendio de 2024 con dNBR y delimitar el área quemada con Random Forest. [Comparar las capas](https://ee-pedropablofuentes133.projects.earthengine.app/view/visualizador-dnbr-vs-random-forest) |
+| [**Humedales y coberturas**](https://github.com/159jho/159jho/tree/main/geomatica/humedales-rpas) | Dos scripts de Python para [delimitar un humedal](https://github.com/159jho/159jho/blob/main/geomatica/humedales-rpas/delimitar_humedal.py) a partir de probabilidades y [agrupar coberturas](https://github.com/159jho/159jho/blob/main/geomatica/humedales-rpas/coberturas_rpas.py) de imágenes de dron ya clasificadas. |
+
+## Publicaciones seleccionadas
+
+- [Priorización de turberas altoandinas en la cuenca del Utcubamba mediante FAHP y teledetección](https://doi.org/10.17398/3101-7177.2.285) · *Congresos UEx, Actas de Congresos* (2026).
+- [Precisión de la georreferenciación directa con drones y GNSS en entornos urbanos altoandinos](https://doi.org/10.3390/drones6120388) · *Drones* (2022).
